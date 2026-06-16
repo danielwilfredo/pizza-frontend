@@ -1,14 +1,23 @@
-import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
-import { useContext } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 const PrivateRoute = () => {
-  const { user, loading } = useContext(AuthContext);
+  const { isAuthenticated, loading } = useAuth();
+  const location = useLocation();
 
-  if (loading) return <div className="text-center mt-10">Cargando...</div>;
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
+        Cargando sesión...
+      </div>
+    );
+  }
 
-  return user ? <Outlet /> : <Navigate to="/login" replace />;
+  return isAuthenticated ? (
+    <Outlet />
+  ) : (
+    <Navigate to="/login" replace state={{ from: location }} />
+  );
 };
 
 export default PrivateRoute;
